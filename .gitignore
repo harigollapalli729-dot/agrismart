@@ -1,17 +1,17 @@
-# Dependencies
+# Dependencies & virtual environments
+.venv/
+venv/
 node_modules/
-frontend/dist/
-backend/bin/
-backend/*.exe
+staticfiles/
 
 # Environment files (never commit secrets)
 .env
 .env.local
-backend/.env
 
 # Uploads & runtime artifacts
-backend/uploads/*
-!backend/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
+db.sqlite3
 *.log
 .DS_Store
 Thumbs.db

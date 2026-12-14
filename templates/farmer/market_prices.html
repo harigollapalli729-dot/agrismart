@@ -1,0 +1,59 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.marketPrices }}{% endblock %}
+{% block content %}
+<div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
+  Market price records display their recorded data source; verify locally with your APMC mandi before trading.
+</div>
+
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-4">
+  <form method="get" class="flex flex-wrap gap-2">
+    <input name="search" value="{{ search }}" placeholder="{{ t.common.search }}" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm" />
+    <select name="crop" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm">
+      <option value="">All Crops</option>
+      {% for c in crops_distinct %}<option value="{{ c }}" {% if crop_filter == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Search</button>
+  </form>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead class="text-xs uppercase text-stone-500 border-b border-stone-200 dark:border-stone-800">
+        <tr><th class="py-2 pr-3">Crop / Variety</th><th class="py-2 pr-3">Market</th><th class="py-2 pr-3">Min / Max (₹/Q)</th><th class="py-2 pr-3">Modal (₹/Q)</th><th class="py-2">Date</th></tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for m in items %}
+          <tr>
+            <td class="py-2.5 pr-3"><div class="font-semibold">{{ m.crop_name }}</div><div class="text-xs text-stone-500">{{ m.variety }}</div></td>
+            <td class="py-2.5 pr-3">{{ m.market_location }}, {{ m.state }}</td>
+            <td class="py-2.5 pr-3">₹{{ m.min_price_per_quintal|floatformat:0 }} – ₹{{ m.max_price_per_quintal|floatformat:0 }}</td>
+            <td class="py-2.5 pr-3 font-bold text-emerald-700 dark:text-emerald-400">₹{{ m.modal_price_per_quintal|floatformat:0 }}</td>
+            <td class="py-2.5 text-xs text-stone-500">{{ m.price_date }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="py-6 text-center text-stone-400">{{ t.common.noData }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+  <h2 class="font-bold mb-3">Modal Price Trend (₹/Quintal)</h2>
+  <canvas id="marketTrendChart" height="110"></canvas>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const trends = {{ trends_json|safe }};
+  if (document.getElementById('marketTrendChart') && trends.length) {
+    new Chart(document.getElementById('marketTrendChart'), {
+      type: 'bar',
+      data: {
+        labels: trends.map(t => t.crop_name + ' (' + t.price_date + ')'),
+        datasets: [{ label: 'Modal Price (INR/Q)', data: trends.map(t => t.modal_price), backgroundColor: '#10b981', borderRadius: 6 }]
+      },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+  }
+</script>
+{% endblock %}

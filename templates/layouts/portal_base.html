@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="min-h-screen flex bg-stone-50 dark:bg-stone-950">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-30 bg-black/40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 transform -translate-x-full lg:translate-x-0 transition-transform bg-white dark:bg-stone-900 border-r border-stone-200 dark:border-stone-800 flex flex-col">
+    <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+      <a href="{% url 'landing' %}" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">🌱</span>
+        <div>
+          <div class="font-bold text-base leading-tight text-emerald-700 dark:text-emerald-400">AgriSmart</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 uppercase tracking-wider">{{ current_user.role }} Portal</div>
+        </div>
+      </a>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
+      {% if current_user.role == 'admin' %}
+        <div class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-stone-400">Admin Console</div>
+        <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_dashboard' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">📊 {{ t.nav.adminDashboard }}</a>
+        <a href="{% url 'admin_farmers' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_farmers' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">👨‍🌾 {{ t.nav.adminFarmers }}</a>
+        <a href="{% url 'admin_crops' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_crops' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🌾 {{ t.nav.adminCrops }}</a>
+        <a href="{% url 'admin_market' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_market' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">💹 {{ t.nav.adminMarket }}</a>
+        <a href="{% url 'admin_schemes' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_schemes' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🏛️ {{ t.nav.adminSchemes }}</a>
+        <a href="{% url 'admin_announcements' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_announcements' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">📢 {{ t.nav.adminAnnouncements }}</a>
+        <a href="{% url 'admin_audit_logs' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_audit_logs' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🛡️ {{ t.nav.adminAudit }}</a>
+        <a href="{% url 'admin_settings' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_settings' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">⚙️ {{ t.nav.adminSettings }}</a>
+        <a href="{% url 'admin_reports' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'admin_reports' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">📄 {{ t.nav.reports }}</a>
+        <div class="pt-3 mt-3 border-t border-stone-200 dark:border-stone-800 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-stone-400">Farmer Tools</div>
+      {% endif %}
+
+      <a href="{% url 'farmer_dashboard' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_dashboard' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🏠 {{ t.nav.dashboard }}</a>
+      <a href="{% url 'farmer_lands' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_lands' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🗺️ {{ t.nav.lands }}</a>
+      <a href="{% url 'farmer_crops' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_crops' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🌱 {{ t.nav.cropCycles }}</a>
+      <a href="{% url 'farmer_recommendations' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_recommendations' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🧭 {{ t.nav.recommendations }}</a>
+      <a href="{% url 'farmer_weather' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_weather' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">☁️ {{ t.nav.weather }}</a>
+      <a href="{% url 'farmer_irrigation' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_irrigation' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">💧 {{ t.nav.irrigation }}</a>
+      <a href="{% url 'farmer_crop_health' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_crop_health' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🩺 {{ t.nav.cropHealth }}</a>
+      <a href="{% url 'farmer_market_prices' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_market_prices' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">📈 {{ t.nav.marketPrices }}</a>
+      <a href="{% url 'farmer_finance' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_finance' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">💰 {{ t.nav.finance }}</a>
+      <a href="{% url 'farmer_schemes' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_schemes' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">🏛️ {{ t.nav.schemes }}</a>
+      <a href="{% url 'farmer_notifications' %}" class="flex items-center justify-between px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_notifications' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">
+        <span>🔔 {{ t.nav.notifications }}</span>
+        {% if unread_count > 0 %}<span class="px-2 py-0.5 text-xs rounded-full bg-amber-500 text-white font-semibold">{{ unread_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'farmer_reports' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_reports' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">📑 {{ t.nav.reports }}</a>
+      <a href="{% url 'farmer_profile' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg {% if request.resolver_match.url_name == 'farmer_profile' %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold{% else %}text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800{% endif %}">👤 {{ t.nav.profile }}</a>
+    </nav>
+
+    <div class="p-3 border-t border-stone-200 dark:border-stone-800 text-xs">
+      <div class="px-2 py-1.5 mb-2 rounded-lg bg-stone-100 dark:bg-stone-800">
+        <div class="font-semibold truncate">{{ current_user.full_name }}</div>
+        <div class="text-stone-500 dark:text-stone-400 truncate">{{ current_user.email }}</div>
+      </div>
+      <a href="{% url 'logout' %}" class="block w-full text-center px-3 py-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 font-medium">{{ t.nav.logout }}</a>
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="no-print sticky top-0 z-20 bg-white/90 dark:bg-stone-900/90 backdrop-blur border-b border-stone-200 dark:border-stone-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg border border-stone-200 dark:border-stone-700">☰</button>
+        <h1 class="text-lg font-semibold truncate">{% block page_heading %}{{ t.appName }}{% endblock %}</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'switch_language' %}" title="Switch English / Telugu" class="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800">🌐 {{ t.common.language }}</a>
+        <button onclick="toggleTheme()" aria-label="Toggle theme" class="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800">
+          <span id="theme-label">{% if theme == 'dark' %}☀️{% else %}🌙{% endif %}</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+      {% if messages %}
+        <div class="space-y-2 no-print">
+          {% for msg in messages %}
+            <div class="px-4 py-3 rounded-xl text-sm border {% if msg.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/50 dark:border-rose-800 dark:text-rose-200{% elif msg.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-200{% else %}bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200{% endif %}">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+  }
+</script>
+{% endblock %}

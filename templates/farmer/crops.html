@@ -1,0 +1,81 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.cropCycles }}{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-4">Start New Crop Cycle</h2>
+    <form method="post" enctype="multipart/form-data" class="space-y-3 text-sm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_cycle" />
+      <select name="field_id" required class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+        {% for f in fields %}<option value="{{ f.id }}">{{ f.field_name }}</option>{% endfor %}
+      </select>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="crop_name" required placeholder="Crop Name (e.g. Paddy)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <input name="crop_category" required value="Cereal" placeholder="Category" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select name="season" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <option>Kharif</option><option>Rabi</option><option>Zaid</option><option>Annual</option>
+        </select>
+        <input type="number" step="0.01" min="0.01" name="cultivated_area_acres" required placeholder="Area (Acres)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="text-xs text-stone-500">Sowing Date</label><input type="date" name="sowing_date" value="{{ today }}" required class="w-full px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+        <div><label class="text-xs text-stone-500">Expected Harvest</label><input type="date" name="expected_harvest_date" value="{{ today }}" required class="w-full px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select name="growth_stage" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <option>Land Preparation</option><option>Sowing</option><option selected>Seedling</option><option>Vegetative</option><option>Flowering</option><option>Fruiting / Grain Filling</option><option>Maturity</option><option>Harvested</option>
+        </select>
+        <input type="number" step="0.1" name="expected_yield_quintals" value="25" placeholder="Exp. Yield (Q)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <div>
+        <label class="block text-xs text-stone-500 mb-1">Field Photo (Optional)</label>
+        <input type="file" name="image" accept="image/*" class="w-full text-xs" />
+      </div>
+      <textarea name="farmer_notes" rows="2" placeholder="Farmer notes..." class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Add Crop Cycle</button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-4">
+    <form method="get" class="flex flex-wrap gap-2">
+      <input name="search" value="{{ search }}" placeholder="{{ t.common.search }}" class="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm" />
+      <select name="status" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm">
+        <option value="">All Status</option>
+        <option value="Growing" {% if status_filter == 'Growing' %}selected{% endif %}>Growing</option>
+        <option value="Planned" {% if status_filter == 'Planned' %}selected{% endif %}>Planned</option>
+        <option value="Harvested" {% if status_filter == 'Harvested' %}selected{% endif %}>Harvested</option>
+      </select>
+      <button class="px-4 py-2 rounded-xl bg-stone-800 text-white text-sm">Filter</button>
+    </form>
+
+    <div class="space-y-3">
+      {% for c in cycles %}
+        <div class="p-4 rounded-xl border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            {% if c.image_url %}<img src="{{ c.image_url }}" alt="{{ c.crop_name }}" class="w-14 h-14 rounded-xl object-cover border" />{% endif %}
+            <div>
+              <div class="font-bold text-base">{{ c.crop_name }} <span class="text-xs font-normal text-stone-500">({{ c.season }} · {{ c.cultivated_area_acres }} ac)</span></div>
+              <div class="text-xs text-stone-500">Field: {{ c.field_name }} · Stage: <span class="font-semibold text-emerald-700 dark:text-emerald-400">{{ c.growth_stage }}</span></div>
+              <div class="text-xs text-stone-400">Sowing: {{ c.sowing_date }} → Harvest: {{ c.expected_harvest_date }}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">{{ c.cultivation_status }}</span>
+            <form method="post" onsubmit="return confirm('{{ t.common.confirmDelete }}')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_cycle" />
+              <input type="hidden" name="cycle_id" value="{{ c.id }}" />
+              <button class="px-3 py-1 rounded-lg text-xs text-rose-600 border border-rose-200 hover:bg-rose-50">{{ t.common.delete }}</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <p class="py-6 text-center text-stone-400 text-sm">{{ t.common.noData }}</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

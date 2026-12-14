@@ -1,0 +1,135 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.lands }}{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <!-- Add Field Form -->
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-4">Add Agricultural Field</h2>
+    <form method="post" class="space-y-3 text-sm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_field" />
+      <input name="field_name" required placeholder="Field Name (e.g. North Paddy Plot)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      <input name="location" required placeholder="Location / Village" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" step="0.01" min="0.01" name="land_area_acres" required placeholder="Area (Acres)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <select name="soil_type" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <option>Alluvial</option><option>Black</option><option>Red</option><option>Loamy</option><option>Clay</option><option>Sandy Loam</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select name="irrigation_source" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <option>Borewell</option><option>Canal</option><option>Drip</option><option>Rainfed</option><option>Tank</option>
+        </select>
+        <select name="cultivation_status" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <option>Active</option><option>Preparation</option><option>Fallow</option><option>Harvested</option>
+        </select>
+      </div>
+      <select name="ownership_type" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+        <option>Owned</option><option>Leased</option><option>Shared</option><option>Family</option>
+      </select>
+      <input name="previous_crop_history" placeholder="Previous crops (optional)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Add Field</button>
+    </form>
+  </div>
+
+  <!-- Fields List -->
+  <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-4">
+    <form method="get" class="flex flex-wrap gap-2">
+      <input name="search" value="{{ search }}" placeholder="{{ t.common.search }}" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm" />
+      <select name="status" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm">
+        <option value="">All Statuses</option>
+        <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+        <option value="Preparation" {% if status_filter == 'Preparation' %}selected{% endif %}>Preparation</option>
+        <option value="Fallow" {% if status_filter == 'Fallow' %}selected{% endif %}>Fallow</option>
+        <option value="Harvested" {% if status_filter == 'Harvested' %}selected{% endif %}>Harvested</option>
+      </select>
+      <button class="px-4 py-2 rounded-xl bg-stone-800 text-white text-sm font-medium">Filter</button>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs uppercase text-stone-500 border-b border-stone-200 dark:border-stone-800">
+          <tr>
+            <th class="py-2 pr-3">Field</th><th class="py-2 pr-3">Area</th><th class="py-2 pr-3">Soil</th><th class="py-2 pr-3">Irrigation</th><th class="py-2 pr-3">Status</th><th class="py-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+          {% for f in fields %}
+            <tr>
+              <td class="py-3 pr-3">
+                <div class="font-semibold">{{ f.field_name }}</div>
+                <div class="text-xs text-stone-500">{{ f.location }} ({{ f.ownership_type }})</div>
+              </td>
+              <td class="py-3 pr-3">{{ f.land_area_acres }} ac</td>
+              <td class="py-3 pr-3">{{ f.soil_type }}</td>
+              <td class="py-3 pr-3">{{ f.irrigation_source }}</td>
+              <td class="py-3 pr-3"><span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">{{ f.cultivation_status }}</span></td>
+              <td class="py-3">
+                <form method="post" onsubmit="return confirm('{{ t.common.confirmDelete }}')">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete_field" />
+                  <input type="hidden" name="field_id" value="{{ f.id }}" />
+                  <button class="text-xs text-rose-600 hover:underline font-medium">{{ t.common.delete }}</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="py-6 text-center text-stone-400">{{ t.common.noData }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Soil Records -->
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-4">Log Soil Health Sample</h2>
+    <form method="post" class="space-y-3 text-sm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_soil" />
+      <select name="field_id" required class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+        {% for f in all_fields %}<option value="{{ f.id }}">{{ f.field_name }}</option>{% endfor %}
+      </select>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="soil_type" required placeholder="Soil Type" value="Loamy" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <input type="number" step="0.1" min="0" max="14" name="ph_level" required value="6.8" placeholder="pH Level" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <input type="number" step="0.1" name="nitrogen_kg_ha" value="240" placeholder="N kg/ha" class="w-full px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <input type="number" step="0.1" name="phosphorus_kg_ha" value="42" placeholder="P kg/ha" class="w-full px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <input type="number" step="0.1" name="potassium_kg_ha" value="190" placeholder="K kg/ha" class="w-full px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" step="0.1" name="organic_carbon_pct" value="0.65" placeholder="OC %" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <input type="date" name="tested_at" value="{{ today }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <input name="lab_notes" placeholder="Lab Notes" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold">Save Soil Record</button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm overflow-x-auto">
+    <h2 class="font-bold mb-4">Soil Test History</h2>
+    <table class="w-full text-sm text-left">
+      <thead class="text-xs uppercase text-stone-500 border-b border-stone-200 dark:border-stone-800">
+        <tr><th class="py-2 pr-3">Field</th><th class="py-2 pr-3">Soil</th><th class="py-2 pr-3">pH</th><th class="py-2 pr-3">N / P / K (kg/ha)</th><th class="py-2">Tested</th></tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for s in soil_records %}
+          <tr>
+            <td class="py-2.5 pr-3 font-medium">{{ s.field_name }}</td>
+            <td class="py-2.5 pr-3">{{ s.soil_type }}</td>
+            <td class="py-2.5 pr-3">{{ s.ph_level }}</td>
+            <td class="py-2.5 pr-3">{{ s.nitrogen_kg_ha }} / {{ s.phosphorus_kg_ha }} / {{ s.potassium_kg_ha }}</td>
+            <td class="py-2.5 text-stone-500">{{ s.tested_at }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="py-6 text-center text-stone-400">{{ t.common.noData }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

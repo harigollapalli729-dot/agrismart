@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Sign In - AgriSmart{% endblock %}
+{% block body %}
+<div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-stone-50 to-amber-50 dark:from-stone-950 dark:via-stone-900 dark:to-emerald-950">
+  <div class="w-full max-w-md bg-white dark:bg-stone-900 rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 p-6 sm:p-8 space-y-6">
+    <div class="text-center space-y-2">
+      <a href="{% url 'landing' %}" class="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xl">🌱 AgriSmart</a>
+      <h1 class="text-2xl font-bold">Sign In to Your Portal</h1>
+      <p class="text-sm text-stone-500 dark:text-stone-400">Access your farm fields, crop advisories, weather, and finances.</p>
+    </div>
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="p-3 rounded-xl text-sm {% if msg.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium mb-1">Email Address</label>
+        <input type="email" name="email" value="{{ email|default:'' }}" required placeholder="ravi.farmer@agrismart.in"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Password</label>
+        <input type="password" name="password" required placeholder="••••••••"
+               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm">
+        Sign In to AgriSmart
+      </button>
+    </form>
+
+    <div class="pt-4 border-t border-stone-200 dark:border-stone-800 space-y-2">
+      <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider text-center">Quick Demo Accounts</div>
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <button type="button" onclick="fillDemo('ravi.farmer@agrismart.in','Farmer@123')" class="px-2 py-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-emerald-50 dark:hover:bg-stone-800 font-medium">Demo Farmer</button>
+        <button type="button" onclick="fillDemo('lakshmi.farmer@agrismart.in','Farmer@123')" class="px-2 py-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-emerald-50 dark:hover:bg-stone-800 font-medium">Telugu Farmer</button>
+        <button type="button" onclick="fillDemo('admin@agrismart.in','Admin@123')" class="px-2 py-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-amber-50 dark:hover:bg-stone-800 font-medium">Demo Admin</button>
+      </div>
+    </div>
+
+    <p class="text-center text-sm text-stone-500">
+      New farmer? <a href="{% url 'register' %}" class="text-emerald-600 font-semibold hover:underline">Create an account</a>
+    </p>
+  </div>
+</div>
+<script>
+  function fillDemo(email, password) {
+    document.querySelector('input[name="email"]').value = email;
+    document.querySelector('input[name="password"]').value = password;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.irrigation }}{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-4">Schedule Irrigation</h2>
+    <form method="post" class="space-y-3 text-sm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create" />
+      <select name="field_id" required class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+        {% for f in fields %}<option value="{{ f.id }}">{{ f.field_name }}</option>{% endfor %}
+      </select>
+      <select name="crop_cycle_id" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+        <option value="">Optional Crop Cycle</option>
+        {% for c in cycles %}<option value="{{ c.id }}">{{ c.crop_name }}</option>{% endfor %}
+      </select>
+      <input name="title" required placeholder="Title (e.g. Morning Drip Cycle)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      <div class="grid grid-cols-2 gap-2">
+        <select name="irrigation_method" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <option>Drip</option><option>Sprinkler</option><option>Flood</option><option>Furrow</option>
+        </select>
+        <select name="recurrence" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <option>Once</option><option>Daily</option><option>Every 3 Days</option><option>Weekly</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="date" name="scheduled_date" value="{{ today }}" required class="w-full px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <input type="time" name="scheduled_time" value="06:00" class="w-full px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" min="1" name="duration_minutes" value="60" placeholder="Minutes" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+        <input type="number" min="0" name="planned_water_liters" value="2500" placeholder="Liters" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold">Create Schedule</button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 space-y-6">
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm overflow-x-auto">
+      <h2 class="font-bold mb-3">Irrigation Schedules</h2>
+      <table class="w-full text-sm text-left">
+        <thead class="text-xs uppercase text-stone-500 border-b border-stone-200 dark:border-stone-800">
+          <tr><th class="py-2">Schedule</th><th class="py-2">When</th><th class="py-2">Water</th><th class="py-2">Status</th><th class="py-2">Actions</th></tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+          {% for s in schedules %}
+            <tr>
+              <td class="py-2.5"><div class="font-semibold">{{ s.title }}</div><div class="text-xs text-stone-500">{{ s.field_name }} · {{ s.irrigation_method }}</div></td>
+              <td class="py-2.5 text-xs">{{ s.scheduled_date }} {{ s.scheduled_time }}</td>
+              <td class="py-2.5 text-xs">{{ s.planned_water_liters }} L</td>
+              <td class="py-2.5"><span class="px-2 py-0.5 rounded text-xs {% if s.status == 'Completed' %}bg-emerald-100 text-emerald-800{% else %}bg-sky-100 text-sky-800{% endif %}">{{ s.status }}</span></td>
+              <td class="py-2.5 flex gap-2">
+                {% if s.status == 'Scheduled' %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="complete" />
+                    <input type="hidden" name="schedule_id" value="{{ s.id }}" />
+                    <button class="text-xs text-emerald-600 font-semibold hover:underline">Complete</button>
+                  </form>
+                {% endif %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete" />
+                  <input type="hidden" name="schedule_id" value="{{ s.id }}" />
+                  <button class="text-xs text-rose-600 hover:underline">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="py-4 text-center text-stone-400">{{ t.common.noData }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+      <h2 class="font-bold mb-3">Water Usage by Field</h2>
+      <div class="grid sm:grid-cols-3 gap-3">
+        {% for w in water_by_field %}
+          <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800">
+            <div class="font-semibold text-sm">{{ w.field_name }}</div>
+            <div class="text-lg font-bold text-sky-600">{{ w.total_liters|floatformat:0 }} L</div>
+            <div class="text-xs text-stone-400">{{ w.sessions }} sessions</div>
+          </div>
+        {% empty %}
+          <p class="text-xs text-stone-400">No irrigation logs yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

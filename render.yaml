@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: agrismart
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: gunicorn agrismart_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: AUTO_SEED
+        value: "true"
+      - key: WEATHER_PROVIDER
+        value: open-meteo

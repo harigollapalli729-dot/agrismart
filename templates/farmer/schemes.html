@@ -1,0 +1,31 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.schemes }}{% endblock %}
+{% block content %}
+<form method="get" class="flex gap-2">
+  <input name="search" value="{{ search }}" placeholder="{{ t.common.search }}" class="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm" />
+  <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Filter</button>
+</form>
+
+<div class="grid md:grid-cols-2 gap-5">
+  {% for s in schemes %}
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <h2 class="font-bold text-base text-emerald-700 dark:text-emerald-400">{{ s.scheme_name }}</h2>
+        <span class="px-2.5 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">{{ s.category }}</span>
+      </div>
+      <p class="text-sm text-stone-600 dark:text-stone-300">{{ s.description }}</p>
+      <div class="text-xs space-y-1 text-stone-500 dark:text-stone-400">
+        <div><strong>Eligibility:</strong> {{ s.eligibility_criteria }}</div>
+        <div><strong>Documents:</strong> {{ s.required_documents }}</div>
+        <div><strong>Process:</strong> {{ s.application_process }}</div>
+      </div>
+      <div class="pt-2 flex items-center justify-between text-xs">
+        <span class="text-stone-400">Verified: {{ s.last_verified_date }}</span>
+        <a href="{{ s.official_website }}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 font-semibold hover:underline">Official Portal ↗</a>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-sm text-stone-400">{{ t.common.noData }}</p>
+  {% endfor %}
+</div>
+{% endblock %}

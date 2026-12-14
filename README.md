@@ -1,44 +1,32 @@
 # AgriSmart – Smart Agriculture Management & Crop Advisory System
 
-AgriSmart is a full-stack smart agriculture management web application built with **React + TypeScript + Vite + Tailwind CSS + Recharts**, **Go (Gin Framework)**, and **Neon PostgreSQL**. It supports bilingual **English & Telugu** interfaces, light/dark modes, JWT + Role-Based Access Control (Farmer & Admin), live **Open-Meteo** weather monitoring with cached database fallback, a transparent deterministic **rule-based crop recommendation engine**, irrigation scheduling, crop health reference tracking, market price monitoring, farm expense/revenue/net-profit accounting, government schemes, notifications, and CSV/PDF report exports.
+AgriSmart is a full-stack smart agriculture management web application built with **Python (Django 6)**, **Server-Rendered HTML + Tailwind CSS + Chart.js**, and **Neon PostgreSQL**. It supports bilingual **English & Telugu** interfaces, light/dark modes, session-based Role-Based Access Control (Farmer & Admin) with `bcrypt` password hashing, live **Open-Meteo** weather monitoring with 30-minute cached database fallback, a deterministic **rule-based crop recommendation engine**, irrigation scheduling, crop health reference tracking, market price monitoring, farm expense/revenue/net-profit accounting, government schemes, notifications, and CSV/PDF report exports.
 
 ## Architecture Overview
 
-- **Frontend (`frontend/`)**: React 19, TypeScript, Vite 6, Tailwind CSS v4, Recharts, Lucide Icons, jsPDF + jspdf-autotable.
-- **Backend (`backend/`)**: Go 1.27, Gin, pgxpool (`pgx/v5`), bcrypt, JWT (`golang-jwt/v5`), token-bucket rate limiter, structured JSON logger, audit logging.
-- **Database (`backend/migrations/`)**: 24-table Neon PostgreSQL relational schema with indexes, foreign keys, check constraints, and idempotent seed data.
-- **Weather Integration**: Open-Meteo Forecast API with 30-minute DB caching in `weather_records` and graceful fallback to the last cached record if the external API is unreachable.
+- **Web Framework (`agrismart_project/`, `core/`)**: Django 6, WSGI (`gunicorn`), WhiteNoise static file serving, parameterized PostgreSQL queries via `psycopg` (`dj-database-url`).
+- **Frontend (`templates/`, `static/`)**: Server-rendered Django HTML templates with Tailwind CSS, Chart.js analytics, bilingual English/Telugu dictionary (`core/i18n.py`), and Light/Dark mode.
+- **Database (`sql/`)**: 24-table Neon PostgreSQL relational schema with indexes, foreign keys, check constraints, and idempotent seed data (`sql/001_initial_schema.sql`, `sql/002_seed_data.sql`).
+- **Weather Integration**: Open-Meteo Forecast API with 30-minute DB caching in `weather_records` and graceful fallback to the last cached record if unreachable.
 
-## Quick Start
+## Quick Start (Local Development)
 
-### 1. Environment Configuration
-Copy `.env.example` to `.env` and set your Neon PostgreSQL `DATABASE_URL` and strong `JWT_SECRET`:
-```bash
-cp .env.example .env
-```
+1. Configure `.env` (copy `.env.example` to `.env` and set `DATABASE_URL` and `SECRET_KEY`).
+2. Create a virtual environment and install dependencies:
+   ```bash
+   python -m venv .venv
+   # Windows: .venv\Scripts\activate
+   # Linux/Mac: source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+3. Run tests and start the server:
+   ```bash
+   python manage.py test
+   python manage.py runserver 8000
+   ```
+4. Open `http://127.0.0.1:8000/`.
 
-### 2. Run Database Migrations & Seed Data
-```bash
-cd backend
-go run ./cmd/migrate
-```
-
-### 3. Start Backend API (`:8080`)
-```bash
-cd backend
-go run ./cmd/server
-```
-
-### 4. Start Frontend Dev Server (`:5173`)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
-## Sample Demo Credentials (Initial Demonstration Accounts)
+## Sample Demo Credentials
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -46,20 +34,10 @@ Open `http://localhost:5173`.
 | Farmer (Telugu) | `lakshmi.farmer@agrismart.in` | `Farmer@123` |
 | Administrator | `admin@agrismart.in` | `Admin@123` |
 
-## Testing
+## Render Deployment
 
-```bash
-cd backend
-go test -v ./...
-
-cd ../frontend
-npm run build
-```
-
-## Project Deliverables
-
-- `AgriSmart_Project_Documentation.pdf` — 40-page A4 academic & engineering documentation with architecture diagrams and live application screenshots.
-- `AgriSmart_Project_Presentation.pptx` — 15-slide widescreen presentation with diagrams, charts, and screenshots.
-- `docs/API_DOCUMENTATION.md` — Full REST API specification.
-- `docs/DEPLOYMENT.md` — Cloudflare Tunnel & Docker deployment guide.
-- `docs/TESTING_REPORT.md` — Executed test results and verification log.
+- **Language / Runtime**: `Python 3` (leave **Root Directory** empty)
+- **Build Command**: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- **Start Command**: `gunicorn agrismart_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`
+- **Health Check Path**: `/api/v1/health/`
+- **Environment Variables**: `DATABASE_URL`, `SECRET_KEY`, `DJANGO_DEBUG=False`

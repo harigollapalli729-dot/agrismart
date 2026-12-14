@@ -1,0 +1,29 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.profile }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl p-6 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+  <h2 class="font-bold text-lg mb-4">Farmer Profile &amp; Preferences</h2>
+  <form method="post" class="grid sm:grid-cols-2 gap-4 text-sm">
+    {% csrf_token %}
+    <div><label class="block text-xs text-stone-500 mb-1">Full Name</label><input name="full_name" required value="{{ current_user.full_name }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">Phone</label><input name="phone" value="{{ current_user.phone }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div>
+      <label class="block text-xs text-stone-500 mb-1">Preferred Language</label>
+      <select name="preferred_language" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+        <option value="en" {% if current_user.preferred_language == 'en' %}selected{% endif %}>English</option>
+        <option value="te" {% if current_user.preferred_language == 'te' %}selected{% endif %}>తెలుగు (Telugu)</option>
+      </select>
+    </div>
+    <div><label class="block text-xs text-stone-500 mb-1">Village</label><input name="village" value="{{ profile.village|default:'' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">Mandal</label><input name="mandal" value="{{ profile.mandal|default:'' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">District</label><input name="district" value="{{ profile.district|default:'' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">State</label><input name="state" value="{{ profile.state|default:'Telangana' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">Experience (Years)</label><input type="number" name="experience_years" value="{{ profile.experience_years|default:0 }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">Latitude</label><input type="number" step="0.0001" name="latitude" value="{{ profile.latitude|default:'17.3850' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">Longitude</label><input type="number" step="0.0001" name="longitude" value="{{ profile.longitude|default:'78.4867' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div class="sm:col-span-2"><label class="block text-xs text-stone-500 mb-1">Primary Crops</label><input name="primary_crops" value="{{ profile.primary_crops|default:'' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div class="sm:col-span-2"><label class="block text-xs text-stone-500 mb-1">Farming Type</label><input name="farming_type" value="{{ profile.farming_type|default:'Mixed Farming' }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" /></div>
+    <div class="sm:col-span-2"><button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold">{{ t.common.save }}</button></div>
+  </form>
+</div>
+{% endblock %}

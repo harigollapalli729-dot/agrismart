@@ -1,0 +1,19 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.adminSettings }}{% endblock %}
+{% block content %}
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
+  <h2 class="font-bold">System Configuration</h2>
+  <div class="space-y-3">
+    {% for s in settings_list %}
+      <form method="post" class="grid sm:grid-cols-4 gap-3 items-center p-3 rounded-xl bg-stone-50 dark:bg-stone-800 text-sm">
+        {% csrf_token %}
+        <div><div class="font-semibold">{{ s.setting_key }}</div><div class="text-xs text-stone-400">{{ s.description }}</div></div>
+        <input type="hidden" name="setting_key" value="{{ s.setting_key }}" />
+        <input type="hidden" name="description" value="{{ s.description }}" />
+        <input name="setting_value" value="{{ s.setting_value }}" class="sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900" />
+        <button class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Save</button>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

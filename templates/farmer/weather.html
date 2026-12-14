@@ -1,0 +1,71 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.weather }}{% endblock %}
+{% block content %}
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+  <form method="get" class="flex flex-wrap gap-3 items-end">
+    <div class="flex-1 min-w-[160px]"><label class="block text-xs text-stone-500 mb-1">Location</label><input name="location" value="{{ location }}" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">Latitude</label><input name="lat" value="{{ lat }}" class="w-28 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm" /></div>
+    <div><label class="block text-xs text-stone-500 mb-1">Longitude</label><input name="lon" value="{{ lon }}" class="w-28 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm" /></div>
+    <button name="refresh" value="true" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Refresh Live Weather</button>
+  </form>
+</div>
+
+{% if weather %}
+  {% if weather.is_fallback_cache %}
+    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">{{ weather.fetch_error }}</div>
+  {% endif %}
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+      <div class="text-xs text-stone-500">Temperature · {{ weather.location_name }}</div>
+      <div class="text-3xl font-bold mt-1">{{ weather.temperature_c|floatformat:1 }}°C</div>
+      <div class="text-xs text-emerald-600 mt-1">{{ weather.weather_condition }}</div>
+    </div>
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+      <div class="text-xs text-stone-500">Relative Humidity</div>
+      <div class="text-3xl font-bold mt-1">{{ weather.humidity_pct|floatformat:0 }}%</div>
+    </div>
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+      <div class="text-xs text-stone-500">Rain Probability</div>
+      <div class="text-3xl font-bold mt-1 text-sky-600">{{ weather.rainfall_probability_pct|floatformat:0 }}%</div>
+    </div>
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+      <div class="text-xs text-stone-500">Wind Speed</div>
+      <div class="text-3xl font-bold mt-1">{{ weather.wind_speed_kmh|floatformat:1 }} km/h</div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+      <h2 class="font-bold">Weather Alerts</h2>
+      {% for a in weather.alerts %}<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-xs">{{ a }}</div>{% endfor %}
+    </div>
+    <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+      <h2 class="font-bold">Agronomic Advisories</h2>
+      {% for adv in weather.advisories %}<div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-xs">{{ adv }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 overflow-x-auto">
+    <h2 class="font-bold mb-3">7-Day Forecast ({{ weather.source_provider }})</h2>
+    <table class="w-full text-sm text-left">
+      <thead class="text-xs uppercase text-stone-500 border-b border-stone-200 dark:border-stone-800">
+        <tr><th class="py-2">Date</th><th class="py-2">Condition</th><th class="py-2">Min / Max</th><th class="py-2">Rain Prob</th><th class="py-2">Rain (mm)</th><th class="py-2">Wind</th></tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for d in weather.forecast %}
+          <tr>
+            <td class="py-2.5 font-medium">{{ d.date }}</td>
+            <td class="py-2.5">{{ d.condition }}</td>
+            <td class="py-2.5">{{ d.temp_min_c|floatformat:1 }}° / {{ d.temp_max_c|floatformat:1 }}°C</td>
+            <td class="py-2.5">{{ d.rain_probability_pct|floatformat:0 }}%</td>
+            <td class="py-2.5">{{ d.rainfall_mm|floatformat:1 }} mm</td>
+            <td class="py-2.5">{{ d.wind_speed_max_kmh|floatformat:1 }} km/h</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="p-6 rounded-2xl bg-white dark:bg-stone-900 border text-sm text-stone-500">Weather service unavailable and no cached record found.</div>
+{% endif %}
+{% endblock %}

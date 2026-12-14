@@ -1,0 +1,147 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.dashboard }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-500">{{ t.dashboard.totalLand }}</div>
+    <div class="text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">{{ summary.total_land_acres|floatformat:2 }} {{ t.dashboard.acres }}</div>
+    <div class="text-xs text-stone-400 mt-1">{{ summary.total_fields }} fields</div>
+  </div>
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-50">{{ t.dashboard.activeCrops }}</div>
+    <div class="text-2xl font-bold mt-1">{{ summary.active_crops }}</div>
+    <div class="text-xs text-stone-400 mt-1">Currently growing</div>
+  </div>
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-500">{{ t.dashboard.upcomingIrrigation }}</div>
+    <div class="text-2xl font-bold mt-1 text-sky-600 dark:text-sky-400">{{ summary.upcoming_irrigations }}</div>
+    <div class="text-xs text-stone-400 mt-1">Scheduled tasks</div>
+  </div>
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-500">{{ t.dashboard.weatherNow }}</div>
+    {% if weather %}
+      <div class="text-2xl font-bold mt-1">{{ weather.temperature_c|floatformat:1 }}°C</div>
+      <div class="text-xs text-stone-400 mt-1">{{ weather.weather_condition }} · {{ weather.location_name }}</div>
+    {% else %}
+      <div class="text-sm text-stone-400 mt-2">Unavailable</div>
+    {% endif %}
+  </div>
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-500">{{ t.dashboard.totalExpense }}</div>
+    <div class="text-xl font-bold mt-1 text-rose-600">₹{{ summary.total_expenditure|floatformat:0 }}</div>
+  </div>
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-500">{{ t.dashboard.totalRevenue }}</div>
+    <div class="text-xl font-bold mt-1 text-emerald-600">₹{{ summary.total_revenue|floatformat:0 }}</div>
+  </div>
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-500">{{ t.dashboard.estimatedProfit }}</div>
+    <div class="text-xl font-bold mt-1 {% if summary.estimated_profit >= 0 %}text-emerald-600{% else %}text-rose-600{% endif %}">₹{{ summary.estimated_profit|floatformat:0 }}</div>
+  </div>
+  <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="text-xs text-stone-500">{{ t.dashboard.harvestStats }}</div>
+    <div class="text-xl font-bold mt-1 text-amber-600">{{ summary.total_harvest_quintals|floatformat:1 }} {{ t.dashboard.quintals }}</div>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-4">Expense Breakdown</h2>
+    <canvas id="expenseChart" height="180"></canvas>
+  </div>
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-4">Harvest Output by Crop (Quintals)</h2>
+    <canvas id="harvestChart" height="180"></canvas>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-bold">{{ t.dashboard.upcomingIrrigation }}</h2>
+      <a href="{% url 'farmer_irrigation' %}" class="text-xs text-emerald-600 font-semibold hover:underline">Manage →</a>
+    </div>
+    <div class="space-y-2.5 text-sm">
+      {% for item in upcoming_irrigation_list %}
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/70 flex items-center justify-between">
+          <div>
+            <div class="font-semibold">{{ item.title }}</div>
+            <div class="text-xs text-stone-500">{{ item.field_name }} · {{ item.irrigation_method }}</div>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-medium">{{ item.scheduled_date }}</div>
+            <div class="text-stone-400">{{ item.scheduled_time }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-xs text-stone-400">{{ t.common.noData }}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-3">{{ t.dashboard.recentActivities }}</h2>
+    <div class="space-y-2.5 text-sm">
+      {% for act in recent_activities %}
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/70">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">{{ act.type }}</span>
+            <span class="text-[11px] text-stone-400">{{ act.occurred_at|date:"M d" }}</span>
+          </div>
+          <div class="font-medium mt-1">{{ act.title }}</div>
+          <div class="text-xs text-stone-500">{{ act.detail }}</div>
+        </div>
+      {% empty %}
+        <p class="text-xs text-stone-400">{{ t.common.noData }}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-bold">{{ t.dashboard.seasonalRecs }}</h2>
+      <a href="{% url 'farmer_recommendations' %}" class="text-xs text-emerald-600 font-semibold hover:underline">Run Advisor →</a>
+    </div>
+    <div class="space-y-2.5 text-sm">
+      {% for c in seasonal_recommendations %}
+        <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/70 flex items-center justify-between">
+          <div>
+            <div class="font-semibold">{{ c.name }}</div>
+            <div class="text-xs text-stone-500">{{ c.category }} · {{ c.season }}</div>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-semibold text-emerald-600">{{ c.expected_yield_per_acre }} {{ c.yield_unit }}/ac</div>
+            <div class="text-stone-400">{{ c.duration_days }} days</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const expData = {{ expense_breakdown_json|safe }};
+  const harvData = {{ harvest_stats_json|safe }};
+  if (document.getElementById('expenseChart')) {
+    new Chart(document.getElementById('expenseChart'), {
+      type: 'doughnut',
+      data: {
+        labels: expData.map(x => x.category),
+        datasets: [{ data: expData.map(x => x.amount), backgroundColor: ['#059669','#d97706','#0284c7','#7c3aed','#e11d48','#4f46e5'] }]
+      },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+  if (document.getElementById('harvestChart')) {
+    new Chart(document.getElementById('harvestChart'), {
+      type: 'bar',
+      data: {
+        labels: harvData.map(x => x.crop),
+        datasets: [{ label: 'Quintals', data: harvData.map(x => x.quantity_quintals), backgroundColor: '#10b981', borderRadius: 8 }]
+      },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+  }
+</script>
+{% endblock %}

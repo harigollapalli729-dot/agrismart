@@ -1,0 +1,49 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.notifications }}{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-2 gap-6">
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-bold">Personal Notifications</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="mark_all" />
+        <button class="text-xs text-emerald-600 font-semibold hover:underline">Mark all read</button>
+      </form>
+    </div>
+    {% for n in notifications %}
+      <div class="p-3.5 rounded-xl border {% if n.is_read %}border-stone-200 dark:border-stone-800 opacity-75{% else %}border-amber-300 bg-amber-50/50 dark:bg-amber-950/20{% endif %}">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold text-sm">{{ n.title }}</div>
+          {% if not n.is_read %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="mark_read" />
+              <input type="hidden" name="notification_id" value="{{ n.id }}" />
+              <button class="text-xs text-emerald-600 hover:underline">Mark read</button>
+            </form>
+          {% endif %}
+        </div>
+        <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">{{ n.message }}</p>
+      </div>
+    {% empty %}
+      <p class="text-xs text-stone-400">{{ t.common.noData }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+    <h2 class="font-bold">Official Announcements</h2>
+    {% for a in announcements %}
+      <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-sm">{{ a.title }}</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{{ a.priority }}</span>
+        </div>
+        <p class="text-xs text-stone-600 dark:text-stone-300">{{ a.content }}</p>
+      </div>
+    {% empty %}
+      <p class="text-xs text-stone-400">{{ t.common.noData }}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

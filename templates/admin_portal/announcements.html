@@ -1,0 +1,34 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.adminAnnouncements }}{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+    <h2 class="font-bold mb-4">Broadcast Announcement</h2>
+    <form method="post" class="space-y-3 text-sm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create" />
+      <input name="title" required placeholder="Announcement Title" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+      <div class="grid grid-cols-3 gap-2">
+        <select name="category" class="px-2 py-2 rounded-xl border dark:bg-stone-800"><option>General</option><option>Advisory</option><option>Weather Alert</option><option>Market Update</option><option>Scheme Notice</option></select>
+        <select name="priority" class="px-2 py-2 rounded-xl border dark:bg-stone-800"><option>Low</option><option selected>Normal</option><option>High</option><option>Urgent</option></select>
+        <select name="target_role" class="px-2 py-2 rounded-xl border dark:bg-stone-800"><option value="all">All Users</option><option value="farmer">Farmers</option><option value="admin">Admins</option></select>
+      </div>
+      <textarea name="content" required rows="4" placeholder="Message body..." class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-semibold">Publish &amp; Notify</button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
+    <h2 class="font-bold">Published Announcements</h2>
+    {% for a in announcements %}
+      <div class="p-4 rounded-xl border border-stone-200 dark:border-stone-800 flex items-start justify-between gap-3">
+        <div>
+          <div class="font-bold">{{ a.title }} <span class="text-xs font-normal text-stone-500">({{ a.category }} · {{ a.priority }} · {{ a.target_role }})</span></div>
+          <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">{{ a.content }}</p>
+        </div>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="announcement_id" value="{{ a.id }}" /><button class="text-xs text-rose-600 hover:underline">Delete</button></form>
+      </div>
+    {% empty %}<p class="text-xs text-stone-400">{{ t.common.noData }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

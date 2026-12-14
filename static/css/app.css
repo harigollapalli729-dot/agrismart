@@ -1,0 +1,14 @@
+/* AgriSmart custom styles & print-friendly PDF report layout */
+@media print {
+  .no-print, aside, header {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+}

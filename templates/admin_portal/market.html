@@ -1,0 +1,36 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.adminMarket }}{% endblock %}
+{% block content %}
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+  <h2 class="font-bold mb-4">Publish Market Price Record</h2>
+  <form method="post" class="grid sm:grid-cols-4 gap-3 text-sm">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create" />
+    <input name="crop_name" required placeholder="Crop Name" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="variety" placeholder="Variety" value="Standard" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="market_location" required placeholder="Market / Mandi" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="state" value="Telangana" placeholder="State" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input type="number" step="0.01" name="min_price_per_quintal" required placeholder="Min ₹/Q" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input type="number" step="0.01" name="max_price_per_quintal" required placeholder="Max ₹/Q" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input type="number" step="0.01" name="modal_price_per_quintal" required placeholder="Modal ₹/Q" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Add Price</button>
+  </form>
+</div>
+
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs uppercase text-stone-500 border-b"><tr><th class="py-2">Crop</th><th class="py-2">Market</th><th class="py-2">Min / Max / Modal</th><th class="py-2">Date</th><th class="py-2">Action</th></tr></thead>
+    <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+      {% for m in items %}
+        <tr>
+          <td class="py-2.5 font-semibold">{{ m.crop_name }} ({{ m.variety }})</td>
+          <td class="py-2.5">{{ m.market_location }}, {{ m.state }}</td>
+          <td class="py-2.5">₹{{ m.min_price_per_quintal|floatformat:0 }} / ₹{{ m.max_price_per_quintal|floatformat:0 }} / <strong>₹{{ m.modal_price_per_quintal|floatformat:0 }}</strong></td>
+          <td class="py-2.5 text-xs text-stone-500">{{ m.price_date_str }}</td>
+          <td class="py-2.5"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="price_id" value="{{ m.id }}" /><button class="text-xs text-rose-600 hover:underline">Delete</button></form></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

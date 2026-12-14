@@ -1,0 +1,56 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.adminCrops }}{% endblock %}
+{% block content %}
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+  <h2 class="font-bold mb-4">Add Crop to Master Catalog</h2>
+  <form method="post" class="grid sm:grid-cols-4 gap-3 text-sm">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="upsert_crop" />
+    <input name="name" required placeholder="Crop Name" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="telugu_name" placeholder="Telugu Name" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="category" required placeholder="Category (Cereal/Pulse)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="season" required placeholder="Season (Kharif/Rabi)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input type="number" name="duration_days" required value="120" placeholder="Duration (Days)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <select name="water_requirement" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800"><option>Low</option><option selected>Medium</option><option>High</option></select>
+    <input name="ideal_soil_types" value="Loamy,Alluvial" placeholder="Ideal Soils" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Add Crop</button>
+  </form>
+</div>
+
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm space-y-4">
+  <h2 class="font-bold">Editable Crop Recommendation Rules (Deterministic Weights)</h2>
+  <div class="space-y-3">
+    {% for r in rules %}
+      <form method="post" class="p-4 rounded-xl border border-stone-200 dark:border-stone-800 grid sm:grid-cols-6 gap-2 text-xs items-end">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_rule" />
+        <input type="hidden" name="rule_id" value="{{ r.id }}" />
+        <input type="hidden" name="temp_min" value="{{ r.temp_min }}" />
+        <input type="hidden" name="temp_max" value="{{ r.temp_max }}" />
+        <input type="hidden" name="rainfall_min" value="{{ r.rainfall_min }}" />
+        <input type="hidden" name="rainfall_max" value="{{ r.rainfall_max }}" />
+        <input type="hidden" name="humidity_min" value="{{ r.humidity_min }}" />
+        <input type="hidden" name="humidity_max" value="{{ r.humidity_max }}" />
+        <input type="hidden" name="growing_requirements" value="{{ r.growing_requirements }}" />
+        <input type="hidden" name="advisory_note" value="{{ r.advisory_note }}" />
+        <div><label class="text-stone-400">Crop</label><input name="crop_name" value="{{ r.crop_name }}" class="w-full px-2 py-1.5 rounded-lg border dark:bg-stone-800 font-semibold" /></div>
+        <div><label class="text-stone-400">Soils</label><input name="soil_types" value="{{ r.soil_types }}" class="w-full px-2 py-1.5 rounded-lg border dark:bg-stone-800" /></div>
+        <div><label class="text-stone-400">Seasons</label><input name="seasons" value="{{ r.seasons }}" class="w-full px-2 py-1.5 rounded-lg border dark:bg-stone-800" /></div>
+        <div><label class="text-stone-400">Water</label><input name="water_availability_levels" value="{{ r.water_availability_levels }}" class="w-full px-2 py-1.5 rounded-lg border dark:bg-stone-800" /></div>
+        <div class="grid grid-cols-2 gap-1">
+          <div><label class="text-stone-400">pH Min</label><input type="number" step="0.1" name="ph_min" value="{{ r.ph_min }}" class="w-full px-1.5 py-1.5 rounded-lg border dark:bg-stone-800" /></div>
+          <div><label class="text-stone-400">pH Max</label><input type="number" step="0.1" name="ph_max" value="{{ r.ph_max }}" class="w-full px-1.5 py-1.5 rounded-lg border dark:bg-stone-800" /></div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <input type="hidden" name="weight_soil" value="{{ r.weight_soil }}" />
+          <input type="hidden" name="weight_ph" value="{{ r.weight_ph }}" />
+          <input type="hidden" name="weight_climate" value="{{ r.weight_climate }}" />
+          <input type="hidden" name="weight_season_water" value="{{ r.weight_season_water }}" />
+          <label class="flex items-center gap-1"><input type="checkbox" name="is_active" {% if r.is_active %}checked{% endif %} /> Active</label>
+          <button class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Save</button>
+        </div>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

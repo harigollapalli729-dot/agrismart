@@ -1,0 +1,36 @@
+{% extends 'layouts/portal_base.html' %}
+{% block page_heading %}{{ t.nav.adminSchemes }}{% endblock %}
+{% block content %}
+<div class="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm">
+  <h2 class="font-bold mb-4">Publish Government Scheme</h2>
+  <form method="post" class="grid sm:grid-cols-2 gap-3 text-sm">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create" />
+    <input name="scheme_name" required placeholder="Scheme Name" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="category" required placeholder="Category (e.g. Crop Insurance)" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="official_website" required placeholder="https://..." class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 sm:col-span-2" />
+    <textarea name="description" required rows="2" placeholder="Description" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 sm:col-span-2"></textarea>
+    <input name="eligibility_criteria" required placeholder="Eligibility criteria" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="required_documents" required placeholder="Required documents" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800" />
+    <input name="application_process" required placeholder="Application process" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 sm:col-span-2" />
+    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold sm:col-span-2">Publish Scheme</button>
+  </form>
+</div>
+
+<div class="space-y-3">
+  {% for s in schemes %}
+    <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="font-bold">{{ s.scheme_name }} <span class="text-xs px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800">{{ s.status }}</span></div>
+        <div class="text-xs text-stone-500">{{ s.category }} · {{ s.official_website }}</div>
+      </div>
+      <div class="flex gap-2">
+        {% if s.status == 'Active' %}
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="archive" /><input type="hidden" name="scheme_id" value="{{ s.id }}" /><button class="px-3 py-1 rounded-lg border text-xs">Archive</button></form>
+        {% endif %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="scheme_id" value="{{ s.id }}" /><button class="px-3 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs">Delete</button></form>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
