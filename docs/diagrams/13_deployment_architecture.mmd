@@ -1,0 +1,6 @@
+flowchart LR
+    Users["Farmers & Admins (Web/Mobile)"] --> CF["Cloudflare Tunnel / HTTPS Edge"]
+    CF -- "/*" --> Vite["React Static Bundle (Vite Build / Nginx)"]
+    CF -- "/api/* & /uploads/*" --> Gin["Go Gin API Server (:8080)"]
+    Gin -- "TLS + pgxpool" --> Neon[("Neon Serverless PostgreSQL")]
+    Gin -- "HTTPS" --> OpenMeteo["Open-Meteo Forecast API"]

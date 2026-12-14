@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor Farmer
+    participant UI as React Frontend
+    participant API as Go/Gin API
+    participant DB as Neon PostgreSQL
+    participant OM as Open-Meteo API
+    Farmer->>UI: Open Weather & Dashboard
+    UI->>API: GET /api/v1/dashboard/farmer (Bearer JWT)
+    API->>API: Verify JWT & Role
+    API->>DB: Query fields, cycles, expenses, income
+    DB-->>API: Aggregated KPIs
+    API->>DB: Check weather_records cache (<30 min)
+    alt Cache Expired
+      API->>OM: GET /v1/forecast?latitude&longitude
+      OM-->>API: 7-Day Weather JSON
+      API->>DB: Insert weather_records
+    end
+    API-->>UI: Dashboard + Weather JSON
+    UI-->>Farmer: Render Charts & Cards

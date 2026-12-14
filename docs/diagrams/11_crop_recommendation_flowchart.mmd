@@ -1,0 +1,13 @@
+flowchart TD
+    A(["Input: Soil, pH, Temp, Rain, Humidity, Season, Water"]) --> B["Load Active Rules from crop_recommendation_rules"]
+    B --> C{"For Each Crop Rule"}
+    C --> D["Score Soil Match (Weight 25)"]
+    D --> E["Score pH Band Proximity (Weight 20)"]
+    E --> F["Score Temp, Rain & Humidity (Weight 30)"]
+    F --> G["Score Season & Water Match (Weight 25)"]
+    G --> H["Normalize to 0-100 Score"]
+    H --> I{"Score >= 82?"}
+    I -- Yes --> J["Label: Highly Suitable"]
+    I -- No --> K["Label: Suitable / Moderately Suitable / Not Recommended"]
+    J & K --> L["Sort Descending & Persist to crop_recommendations"]
+    L --> M(["Return Ranked Crops + Explanations"])

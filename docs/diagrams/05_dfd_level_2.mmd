@@ -1,0 +1,9 @@
+flowchart LR
+    Farmer["Farmer Input: Soil, pH, Temp, Rain, Humidity, Season, Water"] --> V(("3.1 Validate Parameters"))
+    V --> FetchRules(("3.2 Load Active DB Rules"))
+    DBRules[("crop_recommendation_rules")] --> FetchRules
+    FetchRules --> Score(("3.3 Compute Weighted Scores"))
+    Score --> Rank(("3.4 Rank Crops & Build Explanations"))
+    Rank --> Save(("3.5 Store History"))
+    Save --> RecHist[("crop_recommendations")]
+    Rank --> Out["JSON Ranked Suitability Report"]

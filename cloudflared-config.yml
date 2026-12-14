@@ -1,0 +1,13 @@
+tunnel: agrismart
+credentials-file: /root/.cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: agrismart.yourdomain.com
+    path: /api/.*
+    service: http://localhost:8080
+  - hostname: agrismart.yourdomain.com
+    path: /uploads/.*
+    service: http://localhost:8080
+  - hostname: agrismart.yourdomain.com
+    service: http://localhost:4173
+  - service: http_status:404

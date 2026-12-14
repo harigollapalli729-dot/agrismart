@@ -1,0 +1,31 @@
+classDiagram
+    class AppHandler {
+      +pgxpool.Pool DB
+      +string JWTSecret
+      +Register(c)
+      +Login(c)
+      +FarmerDashboard(c)
+      +RunRecommendation(c)
+      +GetWeather(c)
+    }
+    class RecommendationRule {
+      +int64 ID
+      +string CropName
+      +float64 PHMin
+      +float64 PHMax
+      +float64 TempMin
+      +float64 TempMax
+      +EvaluateCropRules()
+    }
+    class WeatherService {
+      +FetchWeather(location, lat, lon)
+      +BuildAgriAdvisories()
+    }
+    class AuthMiddleware {
+      +GenerateToken()
+      +AuthRequired()
+      +RequireRole()
+    }
+    AppHandler --> RecommendationRule : evaluates
+    AppHandler --> WeatherService : invokes
+    AppHandler --> AuthMiddleware : protected by

@@ -1,0 +1,14 @@
+flowchart TD
+    Start(["Start"]) --> Login["Authenticate with JWT"]
+    Login --> Role{"User Role?"}
+    Role -- "Farmer" --> FMenu["Open Farmer Dashboard"]
+    FMenu --> Op1["Add/Edit Fields & Soil Tests"]
+    FMenu --> Op2["Manage Crop Cycles & Irrigation"]
+    FMenu --> Op3["Run Crop Suitability Check"]
+    FMenu --> Op4["Log Expenses & Harvest Sales"]
+    Op4 --> Profit["Auto-Compute Net Profit"]
+    Profit --> Export["Export CSV / PDF Report"]
+    Role -- "Admin" --> AMenu["Open Admin Portal"]
+    AMenu --> AOp["Manage Farmers, Rules, Prices, Schemes"]
+    Export --> EndNode(["End"])
+    AOp --> EndNode

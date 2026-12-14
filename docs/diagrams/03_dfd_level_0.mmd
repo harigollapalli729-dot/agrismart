@@ -1,0 +1,7 @@
+flowchart LR
+    F["Farmer"] -- "Field, Crop, Irrigation, Expense Inputs" --> P0(("0.0 AgriSmart System"))
+    P0 -- "Dashboards, Crop Advisory, Weather, Reports" --> F
+    A["Administrator"] -- "Rules, Market Prices, Schemes, Announcements" --> P0
+    P0 -- "System Analytics, Audit Logs" --> A
+    W["Open-Meteo API"] -- "Live 7-Day Forecast JSON" --> P0
+    P0 -- "Coordinates (Lat, Lon)" --> W

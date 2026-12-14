@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph Client["Presentation Tier (Browser)"]
+      UI["React 19 + TypeScript + Vite SPA"]
+      Charts["Recharts + Tailwind CSS + EN/TE i18n"]
+      PDFClient["jsPDF Report Exporter"]
+    end
+    subgraph API["Application Tier (Go 1.27 + Gin)"]
+      GW["CORS + Rate Limiter + Logger"]
+      AuthMW["JWT Auth + RBAC Middleware"]
+      Handlers["Modular REST Handlers (/api/v1/*)"]
+      RecEngine["Rule-Based Crop Suitability Engine"]
+      WeatherSvc["Weather Service + Cache"]
+    end
+    subgraph Data["Data & External Tier"]
+      Neon[("Neon PostgreSQL (24 Tables, pgxpool)")]
+      OpenMeteo["Open-Meteo Live Weather API"]
+      Storage["Local /uploads File Store"]
+    end
+    UI --> GW --> AuthMW --> Handlers
+    Handlers --> RecEngine --> Neon
+    Handlers --> WeatherSvc --> OpenMeteo
+    WeatherSvc --> Neon
+    Handlers --> Neon
+    Handlers --> Storage

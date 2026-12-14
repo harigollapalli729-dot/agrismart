@@ -1,0 +1,18 @@
+erDiagram
+    ROLES ||--o{ USERS : assigns
+    USERS ||--o| FARMER_PROFILES : has
+    USERS ||--o{ FARMS : owns
+    FARMS ||--o{ AGRICULTURAL_FIELDS : contains
+    AGRICULTURAL_FIELDS ||--o{ SOIL_RECORDS : tested_by
+    AGRICULTURAL_FIELDS ||--o{ CROP_CYCLES : hosts
+    CROP_MASTER ||--o{ CROP_CYCLES : defines
+    CROP_MASTER ||--o{ CROP_RECOMMENDATION_RULES : configures
+    USERS ||--o{ CROP_RECOMMENDATIONS : requests
+    CROP_CYCLES ||--o{ CROP_HEALTH_RECORDS : monitors
+    AGRICULTURAL_FIELDS ||--o{ IRRIGATION_SCHEDULES : schedules
+    IRRIGATION_SCHEDULES ||--o{ IRRIGATION_LOGS : logs
+    CROP_CYCLES ||--o{ EXPENSES : incurs
+    CROP_CYCLES ||--o{ HARVEST_RECORDS : yields
+    HARVEST_RECORDS ||--o{ INCOME_RECORDS : sells
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ AUDIT_LOGS : records

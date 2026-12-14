@@ -1,0 +1,13 @@
+flowchart TB
+    F["Farmer"] --> P1(("1.0 Auth & Profile"))
+    F --> P2(("2.0 Land & Crop Mgmt"))
+    F --> P3(("3.0 Crop Recommendation"))
+    F --> P4(("4.0 Weather & Irrigation"))
+    F --> P5(("5.0 Finance & Reports"))
+    A["Admin"] --> P6(("6.0 Admin Governance"))
+    P1 --> D1[("users, farmer_profiles")]
+    P2 --> D2[("agricultural_fields, crop_cycles")]
+    P3 --> D3[("crop_recommendation_rules")]
+    P4 --> D4[("weather_records, irrigation_schedules")]
+    P5 --> D5[("expenses, income_records, harvests")]
+    P6 --> D6[("market_prices, government_schemes, audit_logs")]

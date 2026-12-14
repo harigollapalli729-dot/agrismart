@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph AuthTables["Identity & Access (3)"]
+      T1["roles"] --- T2["users"] --- T3["farmer_profiles"]
+    end
+    subgraph FarmTables["Land & Crops (8)"]
+      T4["farms"] --- T5["agricultural_fields"] --- T6["soil_records"]
+      T7["crop_master"] --- T8["crop_cycles"]
+      T9["crop_recommendation_rules"] --- T10["crop_recommendations"] --- T11["crop_health_records"]
+    end
+    subgraph OpsTables["Water, Weather & Finance (8)"]
+      T12["irrigation_schedules"] --- T13["irrigation_logs"]
+      T14["weather_records"] --- T15["market_prices"]
+      T16["expenses"] --- T17["harvest_records"] --- T18["income_records"] --- T19["uploaded_files"]
+    end
+    subgraph GovTables["Governance & Comms (5)"]
+      T20["government_schemes"] --- T21["announcements"] --- T22["notifications"]
+      T23["audit_logs"] --- T24["system_settings"]
+    end

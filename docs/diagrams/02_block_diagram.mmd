@@ -1,0 +1,12 @@
+flowchart LR
+    Farmer["Farmer User"] --> Auth["Authentication & RBAC"]
+    Admin["Administrator"] --> Auth
+    Auth --> Land["Land & Soil Module"]
+    Auth --> Crop["Crop Lifecycle Module"]
+    Auth --> Rec["Rule-Based Recommendation"]
+    Auth --> Weather["Weather Monitoring"]
+    Auth --> Irr["Irrigation Scheduler"]
+    Auth --> Fin["Expense, Harvest & Income"]
+    Auth --> Market["Market Prices & Schemes"]
+    Auth --> Rep["CSV & PDF Reports"]
+    Land & Crop & Rec & Weather & Irr & Fin & Market & Rep --> DB[("Neon PostgreSQL")]
